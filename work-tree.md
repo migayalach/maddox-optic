@@ -1,0 +1,47 @@
+```
+└── 📁madox
+    └── 📁public
+        ├── favicon.svg
+        ├── icons.svg
+    └── 📁src
+        └── 📁assets
+            ├── hero.png
+            ├── react.svg
+            ├── vite.svg
+        └── 📁components
+            ├── index.ts
+        └── 📁layouts
+            ├── index.ts
+        └── 📁pages
+            ├── Dashboard.tsx
+            ├── History.tsx
+            ├── index.ts
+            ├── Login.tsx
+            ├── Orders.tsx
+            ├── Patients.tsx
+        └── 📁routes
+            ├── AppRouter.tsx
+        └── 📁services
+            ├── index.ts
+            ├── supabase.ts
+        └── 📁store
+            ├── index.ts
+        └── 📁types
+            ├── index.ts
+        ├── App.css
+        ├── App.tsx
+        ├── index.css
+        ├── main.tsx
+    ├── .env
+    ├── .gitignore
+    ├── eslint.config.js
+    ├── index.html
+    ├── package-lock.json
+    ├── package.json
+    ├── README.md
+    ├── tsconfig.app.json
+    ├── tsconfig.json
+    ├── tsconfig.node.json
+    ├── vite.config.ts
+    └── work-tree.md
+```
