@@ -9,3 +9,7 @@ export { default as HistoryTable } from "./history/HistoryTable";
 export { default as OrderDelete } from "./ordes/OrderDelete";
 export { default as OrderForm } from "./ordes/OrderForm";
 export { default as OrderTable } from "./ordes/OrderTable";
+
+export { default as UserDelete } from "./users/UserDelete";
+export { default as UserForm } from "./users/UserForm";
+export { default as UserTable } from "./users/UserTable";
