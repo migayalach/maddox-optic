@@ -1,5 +1,7 @@
 ```
 └── 📁maddox-optic
+    └── 📁.vscode
+        ├── settings.json
     └── 📁public
         ├── favicon.svg
         ├── icons.svg
@@ -22,9 +24,11 @@
                 ├── PatientForm.tsx
                 ├── PatientTable.tsx
             └── 📁users
+                ├── UserDelete.tsx
                 ├── UserForm.tsx
                 ├── UserTable.tsx
             ├── index.ts
+            ├── ProtectedRoute.tsx
         └── 📁layouts
             ├── MainLayout.tsx
         └── 📁pages
@@ -34,6 +38,7 @@
             ├── Login.tsx
             ├── Orders.tsx
             ├── Patients.tsx
+            ├── SetPassword.tsx
             ├── Users.tsx
         └── 📁routes
             ├── AppRouter.tsx
@@ -59,6 +64,22 @@
         ├── App.tsx
         ├── index.css
         ├── main.tsx
+    └── 📁supabase
+        └── 📁.temp
+            ├── cli-latest
+            ├── gotrue-version
+            ├── linked-project.json
+            ├── pooler-url
+            ├── postgres-version
+            ├── project-ref
+            ├── rest-version
+            ├── storage-migration
+            ├── storage-version
+        └── 📁functions
+            └── 📁manage-users
+                ├── index.ts
+        ├── .gitignore
+        ├── config.jsonc
     ├── .env
     ├── .gitignore
     ├── eslint.config.js
