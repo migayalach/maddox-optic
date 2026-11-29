@@ -1,3 +1,4 @@
+
 import type { Patient } from "../../types";
 import PatientDelete from "./PatientDelete";
 
@@ -5,12 +6,14 @@ interface PatientTableProps {
   patients: Patient[];
   onEdit: (patient: Patient) => void;
   onDelete: (id: number) => Promise<void>;
+  onViewHistory: (patient: Patient) => void;
 }
 
 export default function PatientTable({
   patients,
   onEdit,
   onDelete,
+  onViewHistory,
 }: PatientTableProps) {
   return (
     <div className="mt-6 overflow-x-auto">
@@ -40,7 +43,7 @@ export default function PatientTable({
                 <td className="p-3">{patient.carnet_patient ?? "-"}</td>
                 <td className="p-3">{patient.phone_patient ?? "-"}</td>
                 <td className="p-3">
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={() => onEdit(patient)}
@@ -53,6 +56,14 @@ export default function PatientTable({
                       patientId={patient.id_patient}
                       onDelete={onDelete}
                     />
+
+                    <button
+                      type="button"
+                      onClick={() => onViewHistory(patient)}
+                      className="font-medium text-green-700"
+                    >
+                      Ver historial
+                    </button>
                   </div>
                 </td>
               </tr>
