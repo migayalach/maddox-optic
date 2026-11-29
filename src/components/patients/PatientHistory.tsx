@@ -265,7 +265,7 @@ export default function PatientHistory({
       {showForm ? (
         <section className="mb-6 rounded-lg border bg-white p-5">
           <HistoryForm
-            patients={[patient]}
+            patientId={patient.id_patient}
             history={editingHistory}
             onSubmit={editingHistory ? handleUpdate : handleCreate}
             onCancel={cancelForm}

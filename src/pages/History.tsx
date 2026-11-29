@@ -16,6 +16,7 @@ export default function HistoryPage() {
   const [histories, setHistories] = useState<History[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedHistory, setSelectedHistory] = useState<History | null>(null);
+  const [selectedPatientId, setSelectedPatientId] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,6 +51,7 @@ export default function HistoryPage() {
     try {
       await postHistory(history);
       setShowForm(false);
+      setSelectedPatientId("");
       await loadData();
     } catch (error) {
       console.error("Error al registrar historial:", error);
@@ -68,6 +70,7 @@ export default function HistoryPage() {
       await updateHistory(selectedHistory.id_history, historyData);
 
       setSelectedHistory(null);
+      setSelectedPatientId("");
       setShowForm(false);
       await loadData();
     } catch (error) {
@@ -90,13 +93,22 @@ export default function HistoryPage() {
   const handleEdit = (history: History) => {
     setError("");
     setSelectedHistory(history);
+    setSelectedPatientId(String(history.id_patient));
     setShowForm(true);
   };
 
   const handleCancel = () => {
     setSelectedHistory(null);
+    setSelectedPatientId("");
     setShowForm(false);
     setError("");
+  };
+
+  const handleNew = () => {
+    setSelectedHistory(null);
+    setSelectedPatientId("");
+    setError("");
+    setShowForm(true);
   };
 
   return (
@@ -112,11 +124,7 @@ export default function HistoryPage() {
       {!showForm && (
         <button
           type="button"
-          onClick={() => {
-            setSelectedHistory(null);
-            setError("");
-            setShowForm(true);
-          }}
+          onClick={handleNew}
           className="rounded bg-blue-600 px-4 py-2 text-white"
         >
           Nuevo historial
@@ -124,12 +132,60 @@ export default function HistoryPage() {
       )}
 
       {showForm && (
-        <HistoryForm
-          patients={patients}
-          history={selectedHistory}
-          onSubmit={selectedHistory ? handleUpdate : handleCreate}
-          onCancel={handleCancel}
-        />
+        <div className="space-y-4">
+          {!selectedHistory && (
+            <div className="max-w-3xl">
+              <label className="mb-1 block">
+                Seleccionar paciente
+              </label>
+
+              <select
+                value={selectedPatientId}
+                onChange={(e) => setSelectedPatientId(e.target.value)}
+                className="w-full rounded border p-2"
+              >
+                <option value="">Seleccionar paciente</option>
+
+                {patients.map((patient) => (
+                  <option
+                    key={patient.id_patient}
+                    value={patient.id_patient}
+                  >
+                    {patient.name_patient} {patient.last_name_patient}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {selectedPatientId && (
+            <HistoryForm
+              patientId={
+                selectedHistory?.id_patient ??
+                Number(selectedPatientId)
+              }
+              history={selectedHistory}
+              onSubmit={
+                selectedHistory ? handleUpdate : handleCreate
+              }
+              onCancel={handleCancel}
+            />
+          )}
+
+          {!selectedPatientId && !selectedHistory && (
+            <p className="text-sm text-gray-500">
+              Selecciona un paciente para registrar sus medidas.
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="rounded border px-4 py-2"
+          >
+            Cancelar
+          </button>
+        </div>
       )}
 
       {loading ? (
