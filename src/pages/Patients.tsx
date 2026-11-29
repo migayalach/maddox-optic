@@ -9,10 +9,12 @@ import {
 import type { Patient } from "../types";
 import PatientForm from "../components/patients/PatientForm";
 import PatientTable from "../components/patients/PatientTable";
+import PatientHistory from "../components/patients/PatientHistory";
 
 export default function Patients() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [historyPatient, setHistoryPatient] = useState<Patient | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -88,6 +90,15 @@ export default function Patients() {
     setError("");
   };
 
+  if (historyPatient) {
+    return (
+      <PatientHistory
+        patient={historyPatient}
+        onBack={() => setHistoryPatient(null)}
+      />
+    );
+  }
+
   return (
     <main className="p-6">
       <h1 className="mb-6 text-2xl font-bold">Pacientes</h1>
@@ -126,6 +137,7 @@ export default function Patients() {
             patients={patients}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onViewHistory={setHistoryPatient}
           />
         )
       )}
