@@ -1,22 +1,21 @@
+
 import { useEffect, useState } from "react";
-import type { History, Patient } from "../../types";
+import type { History } from "../../types";
 
 interface HistoryFormProps {
-  patients: Patient[];
+  patientId: number;
   history?: History | null;
   onSubmit: (history: Omit<History, "id_history">) => Promise<void>;
   onCancel: () => void;
 }
 
 export default function HistoryForm({
-  patients,
+  patientId,
   history,
   onSubmit,
   onCancel,
 }: HistoryFormProps) {
   const [formData, setFormData] = useState({
-    id_patient: "",
-    fecha_register: new Date().toISOString().split("T")[0],
     esfera_od: "",
     cilindro_od: "",
     eje_od: "",
@@ -32,8 +31,6 @@ export default function HistoryForm({
   useEffect(() => {
     if (history) {
       setFormData({
-        id_patient: String(history.id_patient),
-        fecha_register: history.fecha_register,
         esfera_od: history.esfera_od?.toString() ?? "",
         cilindro_od: history.cilindro_od?.toString() ?? "",
         eje_od: history.eje_od?.toString() ?? "",
@@ -43,13 +40,22 @@ export default function HistoryForm({
         adicion: history.adicion?.toString() ?? "",
         observaciones: history.observaciones ?? "",
       });
+    } else {
+      setFormData({
+        esfera_od: "",
+        cilindro_od: "",
+        eje_od: "",
+        esfera_oi: "",
+        cilindro_oi: "",
+        eje_oi: "",
+        adicion: "",
+        observaciones: "",
+      });
     }
   }, [history]);
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     setFormData({
       ...formData,
@@ -64,17 +70,15 @@ export default function HistoryForm({
       setLoading(true);
 
       await onSubmit({
-        id_patient: Number(formData.id_patient),
-        fecha_register: formData.fecha_register,
-        esfera_od:
-          formData.esfera_od === "" ? null : Number(formData.esfera_od),
-        cilindro_od:
-          formData.cilindro_od === "" ? null : Number(formData.cilindro_od),
+        id_patient: history ? history.id_patient : patientId,
+        fecha_register: history
+          ? history.fecha_register
+          : new Date().toISOString().split("T")[0],
+        esfera_od: formData.esfera_od === "" ? null : Number(formData.esfera_od),
+        cilindro_od: formData.cilindro_od === "" ? null : Number(formData.cilindro_od),
         eje_od: formData.eje_od === "" ? null : Number(formData.eje_od),
-        esfera_oi:
-          formData.esfera_oi === "" ? null : Number(formData.esfera_oi),
-        cilindro_oi:
-          formData.cilindro_oi === "" ? null : Number(formData.cilindro_oi),
+        esfera_oi: formData.esfera_oi === "" ? null : Number(formData.esfera_oi),
+        cilindro_oi: formData.cilindro_oi === "" ? null : Number(formData.cilindro_oi),
         eje_oi: formData.eje_oi === "" ? null : Number(formData.eje_oi),
         adicion: formData.adicion === "" ? null : Number(formData.adicion),
         observaciones: formData.observaciones || null,
@@ -87,39 +91,8 @@ export default function HistoryForm({
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-4">
       <h2 className="text-xl font-bold">
-        {history ? "Editar historial" : "Nuevo historial"}
+        {history ? "Editar historial" : "Nueva medida"}
       </h2>
-
-      <div>
-        <label className="mb-1 block">Paciente</label>
-        <select
-          name="id_patient"
-          value={formData.id_patient}
-          onChange={handleChange}
-          required
-          disabled={!!history}
-          className="w-full rounded border p-2"
-        >
-          <option value="">Seleccionar paciente</option>
-          {patients.map((patient) => (
-            <option key={patient.id_patient} value={patient.id_patient}>
-              {patient.name_patient} {patient.last_name_patient}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <label className="mb-1 block">Fecha de registro</label>
-        <input
-          type="date"
-          name="fecha_register"
-          value={formData.fecha_register}
-          onChange={handleChange}
-          required
-          className="w-full rounded border p-2"
-        />
-      </div>
 
       <h3 className="font-semibold">Ojo derecho (OD)</h3>
 
