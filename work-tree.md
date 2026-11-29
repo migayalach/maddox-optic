@@ -22,6 +22,9 @@
             └── 📁patients
                 ├── PatientDelete.tsx
                 ├── PatientForm.tsx
+                ├── PatientHistory.tsx
+                ├── PatientPDF.tsx
+                ├── PatientPrint.tsx
                 ├── PatientTable.tsx
             └── 📁users
                 ├── UserDelete.tsx
@@ -38,6 +41,7 @@
             ├── Login.tsx
             ├── Orders.tsx
             ├── Patients.tsx
+            ├── Profile.tsx
             ├── SetPassword.tsx
             ├── Users.tsx
         └── 📁routes
@@ -51,8 +55,6 @@
             ├── stateService.ts
             ├── supabase.ts
             ├── userService.ts
-        └── 📁store
-            ├── index.ts
         └── 📁types
             ├── history.ts
             ├── index.ts
