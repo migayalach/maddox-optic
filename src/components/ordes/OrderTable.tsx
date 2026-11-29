@@ -62,7 +62,9 @@ export default function OrderTable({
           ) : (
             orders.map((order) => (
               <tr key={order.id_order} className="border-b">
-                <td className="p-3">{order.id_order}</td>
+                <td className="p-3 font-medium">
+                  MDO-{String(order.id_order).padStart(3, "0")}
+                </td>
                 <td className="p-3">{getPatientName(order.id_patient)}</td>
                 <td className="p-3">{order.date_order}</td>
                 <td className="p-3">{getStateName(order.id_state)}</td>
