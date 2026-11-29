@@ -1,7 +1,7 @@
+
 import { useEffect, useState } from "react";
 import {
   getOrders,
-  postOrder,
   updateOrder,
   deleteOrder,
   getPatients,
@@ -9,7 +9,6 @@ import {
 } from "../services";
 import type { Order, Patient, State } from "../types";
 import { OrderForm, OrderTable } from "../components";
-
 
 export default function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -36,7 +35,7 @@ export default function Orders() {
       setStates(stateData);
     } catch (error) {
       console.error("Error al cargar pedidos:", error);
-      setError("Error al cargar los pedidos");
+      setError("Error al cargar los pedidos.");
     } finally {
       setLoading(false);
     }
@@ -46,32 +45,22 @@ export default function Orders() {
     loadData();
   }, []);
 
-  const handleCreate = async (
-    order: Omit<Order, "id_order" | "balance">
-  ) => {
-    try {
-      await postOrder(order);
-      setShowForm(false);
-      await loadData();
-    } catch (error) {
-      console.error("Error al registrar pedido:", error);
-      setError("Error al registrar pedido");
-    }
-  };
-
   const handleUpdate = async (
     order: Omit<Order, "id_order" | "balance">
   ) => {
     if (!selectedOrder) return;
 
     try {
+      setError("");
+
       await updateOrder(selectedOrder.id_order, order);
+
       setSelectedOrder(null);
       setShowForm(false);
       await loadData();
     } catch (error) {
       console.error("Error al actualizar pedido:", error);
-      setError("Error al actualizar pedido");
+      setError("Error al actualizar pedido.");
     }
   };
 
@@ -82,7 +71,7 @@ export default function Orders() {
       await loadData();
     } catch (error) {
       console.error("Error al eliminar pedido:", error);
-      setError("Error al eliminar pedido");
+      setError("Error al eliminar pedido.");
     }
   };
 
@@ -106,26 +95,12 @@ export default function Orders() {
         <p className="mb-4 text-red-600">{error}</p>
       )}
 
-      {!showForm && (
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedOrder(null);
-            setError("");
-            setShowForm(true);
-          }}
-          className="rounded bg-blue-600 px-4 py-2 text-white"
-        >
-          Nuevo pedido
-        </button>
-      )}
-
-      {showForm && (
+      {showForm && selectedOrder && (
         <OrderForm
           patients={patients}
           states={states}
           order={selectedOrder}
-          onSubmit={selectedOrder ? handleUpdate : handleCreate}
+          onSubmit={handleUpdate}
           onCancel={handleCancel}
         />
       )}
