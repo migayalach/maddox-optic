@@ -1,4 +1,3 @@
-
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "../services/supabase";
@@ -6,9 +5,9 @@ import { supabase } from "../services/supabase";
 const navigation = [
   { name: "Dashboard", path: "/dashboard" },
   { name: "Pacientes", path: "/patients" },
-  { name: "Historial", path: "/history" },
   { name: "Pedidos", path: "/orders" },
   { name: "Personal", path: "/users" },
+  { name: "Mi perfil", path: "/profile" },
 ];
 
 export default function MainLayout() {
@@ -33,6 +32,17 @@ export default function MainLayout() {
     };
 
     loadUser();
+
+    const handleProfileUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      setUserName(customEvent.detail);
+    };
+
+    window.addEventListener("profile-updated", handleProfileUpdate);
+
+    return () => {
+      window.removeEventListener("profile-updated", handleProfileUpdate);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -76,12 +86,14 @@ export default function MainLayout() {
 
         <div className="border-t border-slate-700 p-4">
           <p className="mb-3 text-sm font-medium text-white">{userName}</p>
+
           <button
             onClick={handleLogout}
             className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
           >
             Cerrar sesión
           </button>
+
           <p className="mt-4 text-sm text-slate-400">Madox Óptica</p>
         </div>
       </aside>
