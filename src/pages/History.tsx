@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   getHistories,
@@ -17,7 +16,7 @@ export default function HistoryPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedHistory, setSelectedHistory] = useState<History | null>(null);
   const [selectedPatientId, setSelectedPatientId] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -45,13 +44,10 @@ export default function HistoryPage() {
     loadData();
   }, []);
 
-  const handleCreate = async (
-    history: Omit<History, "id_history">
-  ) => {
+  const handleCreate = async (history: Omit<History, "id_history">) => {
     try {
       await postHistory(history);
-      setShowForm(false);
-      setSelectedPatientId("");
+      handleCancel();
       await loadData();
     } catch (error) {
       console.error("Error al registrar historial:", error);
@@ -59,9 +55,7 @@ export default function HistoryPage() {
     }
   };
 
-  const handleUpdate = async (
-    history: Omit<History, "id_history">
-  ) => {
+  const handleUpdate = async (history: Omit<History, "id_history">) => {
     if (!selectedHistory) return;
 
     try {
@@ -69,9 +63,7 @@ export default function HistoryPage() {
 
       await updateHistory(selectedHistory.id_history, historyData);
 
-      setSelectedHistory(null);
-      setSelectedPatientId("");
-      setShowForm(false);
+      handleCancel();
       await loadData();
     } catch (error) {
       console.error("Error al actualizar historial:", error);
@@ -94,111 +86,130 @@ export default function HistoryPage() {
     setError("");
     setSelectedHistory(history);
     setSelectedPatientId(String(history.id_patient));
-    setShowForm(true);
+    setShowModal(true);
   };
 
   const handleCancel = () => {
     setSelectedHistory(null);
     setSelectedPatientId("");
-    setShowForm(false);
-    setError("");
+    setShowModal(false);
   };
 
   const handleNew = () => {
     setSelectedHistory(null);
     setSelectedPatientId("");
     setError("");
-    setShowForm(true);
+    setShowModal(true);
   };
 
   return (
-    <main className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">
-        Historial de medidas ópticas
-      </h1>
+    <main className="page-container">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1>Historial de medidas ópticas</h1>
+          <p className="page-description">
+            Consulta y administra las medidas ópticas de tus pacientes.
+          </p>
+        </div>
 
-      {error && (
-        <p className="mb-4 text-red-600">{error}</p>
-      )}
-
-      {!showForm && (
         <button
           type="button"
           onClick={handleNew}
-          className="rounded bg-blue-600 px-4 py-2 text-white"
+          className="btn-primary w-full sm:w-auto"
         >
-          Nuevo historial
+          + Nuevo historial
         </button>
-      )}
+      </div>
 
-      {showForm && (
-        <div className="space-y-4">
-          {!selectedHistory && (
-            <div className="max-w-3xl">
-              <label className="mb-1 block">
-                Seleccionar paciente
-              </label>
-
-              <select
-                value={selectedPatientId}
-                onChange={(e) => setSelectedPatientId(e.target.value)}
-                className="w-full rounded border p-2"
-              >
-                <option value="">Seleccionar paciente</option>
-
-                {patients.map((patient) => (
-                  <option
-                    key={patient.id_patient}
-                    value={patient.id_patient}
-                  >
-                    {patient.name_patient} {patient.last_name_patient}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {selectedPatientId && (
-            <HistoryForm
-              patientId={
-                selectedHistory?.id_patient ??
-                Number(selectedPatientId)
-              }
-              history={selectedHistory}
-              onSubmit={
-                selectedHistory ? handleUpdate : handleCreate
-              }
-              onCancel={handleCancel}
-            />
-          )}
-
-          {!selectedPatientId && !selectedHistory && (
-            <p className="text-sm text-gray-500">
-              Selecciona un paciente para registrar sus medidas.
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="rounded border px-4 py-2"
-          >
-            Cancelar
-          </button>
-        </div>
-      )}
+      {error && <p className="message-error">{error}</p>}
 
       {loading ? (
-        <p className="mt-6">Cargando historiales...</p>
+        <p className="py-8 text-center text-slate-500">
+          Cargando historiales...
+        </p>
       ) : (
-        !showForm && (
-          <HistoryTable
-            histories={histories}
-            patients={patients}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-        )
+        <HistoryTable
+          histories={histories}
+          patients={patients}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      )}
+
+      {showModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
+          onClick={handleCancel}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="history-form-title"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <h2 id="history-form-title">
+                  {selectedHistory
+                    ? "Editar medida óptica"
+                    : "Nueva medida óptica"}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {selectedHistory
+                    ? "Modifica los datos del historial."
+                    : "Registra las medidas ópticas del paciente."}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="shrink-0 rounded-lg px-3 py-2 text-2xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              >
+                ×
+              </button>
+            </div>
+
+            {!selectedHistory && (
+              <div className="mb-5">
+                <label className="form-label">Seleccionar paciente</label>
+
+                <select
+                  value={selectedPatientId}
+                  onChange={(e) => setSelectedPatientId(e.target.value)}
+                  className="form-input"
+                >
+                  <option value="">Seleccionar paciente</option>
+
+                  {patients.map((patient) => (
+                    <option key={patient.id_patient} value={patient.id_patient}>
+                      {patient.name_patient} {patient.last_name_patient}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {selectedPatientId && (
+              <HistoryForm
+                key={selectedHistory?.id_history ?? selectedPatientId}
+                patientId={
+                  selectedHistory?.id_patient ?? Number(selectedPatientId)
+                }
+                history={selectedHistory}
+                onSubmit={selectedHistory ? handleUpdate : handleCreate}
+                onCancel={handleCancel}
+              />
+            )}
+
+            {!selectedPatientId && !selectedHistory && (
+              <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
+                Selecciona un paciente para registrar sus medidas ópticas.
+              </p>
+            )}
+          </section>
+        </div>
       )}
     </main>
   );
