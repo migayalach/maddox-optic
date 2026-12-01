@@ -22,6 +22,8 @@ export default function Profile() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     const loadProfile = async () => {
       try {
         const {
@@ -40,19 +42,27 @@ export default function Profile() {
 
         if (profileError) throw profileError;
 
-        setProfile(data);
-        setName(data.name_user);
-        setPhone(data.phone_user ?? "");
+        if (active) {
+          setProfile(data);
+          setName(data.name_user);
+          setPhone(data.phone_user ?? "");
+        }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "No se pudo cargar el perfil.",
-        );
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "No se pudo cargar el perfil.",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadProfile();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSaveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -144,14 +154,16 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-gray-500">Cargando perfil...</div>
+      <div className="page-container text-center text-slate-500">
+        Cargando perfil...
+      </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="p-8">
-        <p className="text-red-600">
+      <div className="page-container">
+        <p className="message-error">
           {error || "No se pudo cargar el perfil."}
         </p>
       </div>
@@ -159,69 +171,53 @@ export default function Profile() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6 md:p-8">
+    <div className="page-container mx-auto max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Mi perfil</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h1>Mi perfil</h1>
+        <p className="page-description">
           Consulta y administra tus datos personales.
         </p>
       </div>
 
-      {message && (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
-          {message}
-        </div>
-      )}
+      {message && <div className="message-success">{message}</div>}
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+      {error && <div className="message-error">{error}</div>}
 
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-6 text-lg font-semibold text-slate-800">
-          Información personal
-        </h2>
+      <section className="card p-6">
+        <h2 className="mb-6">Información personal</h2>
 
         <form onSubmit={handleSaveProfile} className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Nombre completo
-            </label>
+            <label className="form-label">Nombre completo</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="form-input"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Correo electrónico
-            </label>
+            <label className="form-label">Correo electrónico</label>
             <input
               type="email"
               value={profile.email_user}
               disabled
-              className="w-full rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-gray-500"
+              className="form-input cursor-not-allowed bg-gray-100 text-gray-500"
             />
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-slate-400">
               El correo electrónico no se puede modificar desde esta sección.
             </p>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Teléfono
-            </label>
+            <label className="form-label">Teléfono</label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="form-input"
             />
           </div>
 
@@ -229,7 +225,7 @@ export default function Profile() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Guardando..." : "Guardar cambios"}
             </button>
@@ -237,19 +233,15 @@ export default function Profile() {
         </form>
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-2 text-lg font-semibold text-slate-800">
-          Cambiar contraseña
-        </h2>
-        <p className="mb-6 text-sm text-gray-500">
+      <section className="card p-6">
+        <h2 className="mb-2">Cambiar contraseña</h2>
+        <p className="page-description mb-6">
           Utiliza una contraseña segura de al menos 8 caracteres.
         </p>
 
         <form onSubmit={handleChangePassword} className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Nueva contraseña
-            </label>
+            <label className="form-label">Nueva contraseña</label>
             <input
               type="password"
               value={password}
@@ -257,14 +249,12 @@ export default function Profile() {
               minLength={8}
               required
               autoComplete="new-password"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="form-input"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Confirmar contraseña
-            </label>
+            <label className="form-label">Confirmar contraseña</label>
             <input
               type="password"
               value={confirmPassword}
@@ -272,7 +262,7 @@ export default function Profile() {
               minLength={8}
               required
               autoComplete="new-password"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="form-input"
             />
           </div>
 
@@ -280,7 +270,7 @@ export default function Profile() {
             <button
               type="submit"
               disabled={changingPassword}
-              className="rounded-lg bg-slate-800 px-6 py-3 text-sm font-medium text-white transition hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               {changingPassword ? "Actualizando..." : "Actualizar contraseña"}
             </button>
