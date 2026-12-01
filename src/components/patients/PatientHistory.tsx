@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import type { History, Order, Patient, State } from "../../types";
 import {
@@ -36,9 +35,6 @@ export default function PatientHistory({
 
   const loadHistory = async () => {
     try {
-      setLoading(true);
-      setError("");
-
       const data = await getHistoriesByPatient(patient.id_patient);
 
       setHistories(
@@ -57,21 +53,62 @@ export default function PatientHistory({
   };
 
   useEffect(() => {
-    loadHistory();
+    let active = true;
+
+    const fetchHistory = async () => {
+      try {
+        const data = await getHistoriesByPatient(patient.id_patient);
+
+        if (active) {
+          setHistories(
+            [...data].sort(
+              (a, b) =>
+                new Date(b.fecha_register).getTime() -
+                new Date(a.fecha_register).getTime(),
+            ),
+          );
+          setError("");
+        }
+      } catch (err) {
+        if (active) {
+          console.error("Error al cargar historial:", err);
+          setError("No se pudo cargar el historial del paciente.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    fetchHistory();
+
+    return () => {
+      active = false;
+    };
   }, [patient.id_patient]);
 
   useEffect(() => {
+    let active = true;
+
     const loadStates = async () => {
       try {
         const data = await getStates();
-        setStates(data);
+
+        if (active) {
+          setStates(data);
+        }
       } catch (err) {
-        console.error("Error al cargar estados:", err);
-        setError("No se pudieron cargar los estados de los pedidos.");
+        if (active) {
+          console.error("Error al cargar estados:", err);
+          setError("No se pudieron cargar los estados de los pedidos.");
+        }
       }
     };
 
     loadStates();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const formatDate = (date: string) => {
@@ -170,6 +207,7 @@ export default function PatientHistory({
   const openNewForm = () => {
     setSelectedHistory(null);
     setEditingHistory(null);
+    setOrderingHistory(null);
     setShowOrderForm(false);
     setSuccess("");
     setError("");
@@ -179,6 +217,7 @@ export default function PatientHistory({
   const openEditForm = (history: History) => {
     setSelectedHistory(null);
     setEditingHistory(history);
+    setOrderingHistory(null);
     setShowOrderForm(false);
     setSuccess("");
     setError("");
@@ -207,22 +246,39 @@ export default function PatientHistory({
     setError("");
   };
 
+  const actionButton =
+    "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100";
+
   return (
-    <main className="p-6">
+    <main className="min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
       <button
         type="button"
         onClick={onBack}
-        className="mb-5 text-blue-600 hover:underline"
+        className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100"
       >
-        ← Volver a pacientes
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={2}
+          stroke="currentColor"
+          className="h-4 w-4"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 19.5 8.25 12l7.5-7.5"
+          />
+        </svg>
+        Volver a pacientes
       </button>
 
-      <h1 className="mb-6 text-2xl font-bold">Expediente del paciente</h1>
+      <h1>Expediente del paciente</h1>
 
-      <section className="mb-8 rounded-lg border bg-white p-5">
-        <h2 className="mb-4 text-lg font-semibold">Datos del paciente</h2>
+      <section className="card p-4 sm:p-5">
+        <h2 className="mb-4">Datos del paciente</h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
           <p>
             <strong>Nombre:</strong> {patient.name_patient}
           </p>
@@ -238,176 +294,292 @@ export default function PatientHistory({
         </div>
       </section>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">
-          Historial de medidas ópticas
-        </h2>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2>Historial de medidas ópticas</h2>
 
         {!showForm && !showOrderForm && (
           <button
             type="button"
             onClick={openNewForm}
-            className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            className="btn-primary w-full sm:w-auto"
           >
             + Nueva medida
           </button>
         )}
       </div>
 
-      {error && <p className="mb-4 text-red-600">{error}</p>}
+      {error && <p className="message-error">{error}</p>}
+      {success && <p className="message-success">{success}</p>}
 
-      {success && (
-        <p className="mb-4 rounded border border-green-200 bg-green-50 p-3 text-green-700">
-          {success}
+      {loading ? (
+        <p className="py-6 text-center text-slate-500">
+          Cargando mediciones...
         </p>
-      )}
-
-      {showForm ? (
-        <section className="mb-6 rounded-lg border bg-white p-5">
-          <HistoryForm
-            patientId={patient.id_patient}
-            history={editingHistory}
-            onSubmit={editingHistory ? handleUpdate : handleCreate}
-            onCancel={cancelForm}
-          />
-          {saving && (
-            <p className="mt-3 text-sm text-gray-500">
-              Guardando medición...
-            </p>
-          )}
-        </section>
-      ) : showOrderForm && orderingHistory ? (
-        <section className="mb-6 rounded-lg border bg-white p-5">
-          <h2 className="mb-4 text-lg font-semibold">
-            Pedido para la medida del {formatDate(orderingHistory.fecha_register)}
-          </h2>
-
-          <OrderForm
-            patients={[patient]}
-            states={states}
-            defaultPatientId={patient.id_patient}
-            defaultHistoryId={orderingHistory.id_history}
-            onSubmit={handleCreateOrder}
-            onCancel={cancelOrderForm}
-          />
-
-          {saving && (
-            <p className="mt-3 text-sm text-gray-500">
-              Guardando pedido...
-            </p>
-          )}
-        </section>
-      ) : loading ? (
-        <p>Cargando mediciones...</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b bg-gray-100">
-                <th className="p-3">Fecha</th>
-                <th className="p-3">Acciones</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {histories.length === 0 ? (
-                <tr>
-                  <td colSpan={2} className="p-4 text-center">
-                    Este paciente todavía no tiene mediciones registradas.
-                  </td>
-                </tr>
-              ) : (
-                histories.map((history) => (
-                  <tr key={history.id_history} className="border-b">
-                    <td className="p-3">
+        <>
+          <div className="space-y-3 md:hidden">
+            {histories.length === 0 ? (
+              <div className="card p-5 text-center text-slate-500">
+                Este paciente todavía no tiene mediciones registradas.
+              </div>
+            ) : (
+              histories.map((history) => (
+                <article
+                  key={history.id_history}
+                  className="card space-y-4 p-4"
+                >
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      Fecha de medición
+                    </p>
+                    <p className="mt-1 font-semibold text-slate-800">
                       {formatDate(history.fecha_register)}
-                    </td>
+                    </p>
+                  </div>
 
-                    <td className="p-3">
-                      <div className="flex flex-wrap gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedHistory(history)}
-                          className="text-blue-600 hover:underline"
-                        >
-                          Ver
-                        </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedHistory(history)}
+                      className={actionButton}
+                    >
+                      Ver
+                    </button>
 
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(history)}
-                          className="text-amber-600 hover:underline"
-                        >
-                          Editar
-                        </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(history)}
+                      className={actionButton}
+                    >
+                      Editar
+                    </button>
 
-                        <button
-                          type="button"
-                          onClick={() => openOrderForm(history)}
-                          className="font-medium text-purple-700 hover:underline"
-                        >
-                          Realizar pedido
-                        </button>
+                    <button
+                      type="button"
+                      onClick={() => openOrderForm(history)}
+                      className={actionButton}
+                    >
+                      Realizar pedido
+                    </button>
 
-                        <button
-                          type="button"
-                          onClick={() => printHistory(history)}
-                          className="text-green-700 hover:underline"
-                        >
-                          Imprimir
-                        </button>
+                    <button
+                      type="button"
+                      onClick={() => printHistory(history)}
+                      className={actionButton}
+                    >
+                      Imprimir
+                    </button>
 
-                        <PatientPDF patient={patient} history={history} />
-                      </div>
+                    <PatientPDF patient={patient} history={history} />
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+
+          <div className="table-container hidden md:block">
+            <table className="table-standard">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {histories.length === 0 ? (
+                  <tr>
+                    <td colSpan={2} className="p-6 text-center text-slate-500">
+                      Este paciente todavía no tiene mediciones registradas.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  histories.map((history) => (
+                    <tr key={history.id_history}>
+                      <td>{formatDate(history.fecha_register)}</td>
+                      <td>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedHistory(history)}
+                            className="rounded-lg bg-[#246B78] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1C5661]"
+                          >
+                            Ver
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(history)}
+                            className="rounded-lg bg-[#B96F52] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#9F5B42]"
+                          >
+                            Editar
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openOrderForm(history)}
+                            className="rounded-lg bg-[#657B55] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#526644]"
+                          >
+                            Realizar pedido
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => printHistory(history)}
+                            className="rounded-lg bg-[#78658D] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#625174]"
+                          >
+                            Imprimir
+                          </button>
+
+                          <PatientPDF patient={patient} history={history} />
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {showForm && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3 sm:p-4"
+          onClick={cancelForm}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="history-form-title"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <h2 id="history-form-title">
+                  {editingHistory
+                    ? "Editar medida óptica"
+                    : "Nueva medida óptica"}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {editingHistory
+                    ? "Modifica las medidas del paciente."
+                    : "Registra las medidas ópticas del paciente."}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={cancelForm}
+                className="rounded-lg px-3 py-2 text-2xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              >
+                ×
+              </button>
+            </div>
+
+            <HistoryForm
+              key={editingHistory?.id_history ?? "new-history"}
+              patientId={patient.id_patient}
+              history={editingHistory}
+              onSubmit={editingHistory ? handleUpdate : handleCreate}
+              onCancel={cancelForm}
+            />
+
+            {saving && (
+              <p className="mt-3 text-sm text-slate-500">
+                Guardando medición...
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+
+      {showOrderForm && orderingHistory && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3 sm:p-4"
+          onClick={cancelOrderForm}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-form-title"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <h2 id="order-form-title">Nuevo pedido</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Pedido para la medida del{" "}
+                  {formatDate(orderingHistory.fecha_register)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={cancelOrderForm}
+                className="rounded-lg px-3 py-2 text-2xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              >
+                ×
+              </button>
+            </div>
+
+            <OrderForm
+              patients={[patient]}
+              states={states}
+              defaultPatientId={patient.id_patient}
+              defaultHistoryId={orderingHistory.id_history}
+              onSubmit={handleCreateOrder}
+              onCancel={cancelOrderForm}
+            />
+
+            {saving && (
+              <p className="mt-3 text-sm text-slate-500">Guardando pedido...</p>
+            )}
+          </section>
         </div>
       )}
 
       {selectedHistory && !showForm && !showOrderForm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
           onClick={() => setSelectedHistory(null)}
         >
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="history-detail-title"
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-5 flex items-center justify-between gap-4">
-              <h2 id="history-detail-title" className="text-xl font-bold">
-                Detalle de medición
-              </h2>
+              <h2 id="history-detail-title">Detalle de medición</h2>
 
               <button
                 type="button"
                 onClick={() => setSelectedHistory(null)}
-                className="text-gray-500 hover:text-gray-800"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               >
                 Cerrar
               </button>
             </div>
 
-            <p className="mb-2">
-              <strong>Paciente:</strong> {patient.name_patient}{" "}
-              {patient.last_name_patient}
-            </p>
+            <div className="mb-5 space-y-2 text-sm">
+              <p>
+                <strong>Paciente:</strong> {patient.name_patient}{" "}
+                {patient.last_name_patient}
+              </p>
+              <p>
+                <strong>Fecha:</strong>{" "}
+                {formatDate(selectedHistory.fecha_register)}
+              </p>
+            </div>
 
-            <p className="mb-5">
-              <strong>Fecha:</strong>{" "}
-              {formatDate(selectedHistory.fecha_register)}
-            </p>
-
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-center">
-                <thead>
-                  <tr className="border-b bg-gray-100">
+            <div className="overflow-x-auto rounded-lg border border-gray-200">
+              <table className="w-full min-w-[360px] border-collapse text-center text-sm">
+                <thead className="bg-slate-100 text-slate-700">
+                  <tr>
                     <th className="p-3">Medida</th>
                     <th className="p-3">OD</th>
                     <th className="p-3">OI</th>
@@ -415,17 +587,21 @@ export default function PatientHistory({
                 </thead>
 
                 <tbody>
-                  <tr className="border-b">
+                  <tr className="border-t">
                     <td className="p-3 font-medium">Esfera</td>
                     <td className="p-3">{value(selectedHistory.esfera_od)}</td>
                     <td className="p-3">{value(selectedHistory.esfera_oi)}</td>
                   </tr>
-                  <tr className="border-b">
+                  <tr className="border-t">
                     <td className="p-3 font-medium">Cilindro</td>
-                    <td className="p-3">{value(selectedHistory.cilindro_od)}</td>
-                    <td className="p-3">{value(selectedHistory.cilindro_oi)}</td>
+                    <td className="p-3">
+                      {value(selectedHistory.cilindro_od)}
+                    </td>
+                    <td className="p-3">
+                      {value(selectedHistory.cilindro_oi)}
+                    </td>
                   </tr>
-                  <tr className="border-b">
+                  <tr className="border-t">
                     <td className="p-3 font-medium">Eje</td>
                     <td className="p-3">{value(selectedHistory.eje_od)}</td>
                     <td className="p-3">{value(selectedHistory.eje_oi)}</td>
@@ -440,16 +616,16 @@ export default function PatientHistory({
 
             <div className="mt-4">
               <strong>Observaciones:</strong>
-              <p className="mt-1 whitespace-pre-wrap">
+              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
                 {selectedHistory.observaciones || "-"}
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => openOrderForm(selectedHistory)}
-                className="rounded bg-purple-700 px-4 py-2 text-white"
+                className={actionButton}
               >
                 Realizar pedido
               </button>
@@ -457,7 +633,7 @@ export default function PatientHistory({
               <button
                 type="button"
                 onClick={() => printHistory(selectedHistory)}
-                className="rounded border px-4 py-2"
+                className="btn-secondary"
               >
                 Imprimir
               </button>
@@ -465,7 +641,7 @@ export default function PatientHistory({
               <button
                 type="button"
                 onClick={() => openEditForm(selectedHistory)}
-                className="rounded bg-amber-600 px-4 py-2 text-white"
+                className={actionButton}
               >
                 Editar
               </button>
