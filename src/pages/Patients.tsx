@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   getPatients,
@@ -23,7 +22,6 @@ export default function Patients() {
     try {
       setLoading(true);
       setError("");
-
       const data = await getPatients();
       setPatients(data);
     } catch (error) {
@@ -39,7 +37,7 @@ export default function Patients() {
   }, []);
 
   const handleCreate = async (
-    patient: Omit<Patient, "id_patient" | "created_at">
+    patient: Omit<Patient, "id_patient" | "created_at">,
   ) => {
     try {
       await postPatient(patient);
@@ -52,7 +50,7 @@ export default function Patients() {
   };
 
   const handleUpdate = async (
-    patient: Omit<Patient, "id_patient" | "created_at">
+    patient: Omit<Patient, "id_patient" | "created_at">,
   ) => {
     if (!selectedPatient) return;
 
@@ -100,14 +98,15 @@ export default function Patients() {
   }
 
   return (
-    <main className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Pacientes</h1>
+    <main className="page-container">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1>Pacientes</h1>
+          <p className="page-description">
+            Gestión de pacientes registrados
+          </p>
+        </div>
 
-      {error && (
-        <p className="mb-4 text-red-600">{error}</p>
-      )}
-
-      {!showForm && (
         <button
           type="button"
           onClick={() => {
@@ -115,31 +114,58 @@ export default function Patients() {
             setError("");
             setShowForm(true);
           }}
-          className="rounded bg-blue-600 px-4 py-2 text-white"
+          className="btn-primary w-full sm:w-auto"
         >
           Nuevo paciente
         </button>
-      )}
+      </div>
 
-      {showForm && (
-        <PatientForm
-          patient={selectedPatient}
-          onSubmit={selectedPatient ? handleUpdate : handleCreate}
-          onCancel={handleCancel}
+      {error && <p className="message-error">{error}</p>}
+
+      {loading ? (
+        <p className="py-6 text-sm text-gray-500">
+          Cargando pacientes...
+        </p>
+      ) : (
+        <PatientTable
+          patients={patients}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          onViewHistory={setHistoryPatient}
         />
       )}
 
-      {loading ? (
-        <p className="mt-6">Cargando pacientes...</p>
-      ) : (
-        !showForm && (
-          <PatientTable
-            patients={patients}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            onViewHistory={setHistoryPatient}
-          />
-        )
+      {showForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6"
+          onClick={handleCancel}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h2>
+                {selectedPatient ? "Editar paciente" : "Nuevo paciente"}
+              </h2>
+
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="rounded-lg px-3 py-1 text-2xl text-gray-500 hover:bg-gray-100 hover:text-slate-800"
+                aria-label="Cerrar"
+              >
+                &times;
+              </button>
+            </div>
+
+            <PatientForm
+              patient={selectedPatient}
+              onSubmit={selectedPatient ? handleUpdate : handleCreate}
+              onCancel={handleCancel}
+            />
+          </div>
+        </div>
       )}
     </main>
   );
