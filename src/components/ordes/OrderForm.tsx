@@ -70,10 +70,10 @@ export default function OrderForm({
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
-    setFormData({
-      ...formData,
+    setFormData((previous) => ({
+      ...previous,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -113,22 +113,20 @@ export default function OrderForm({
     (patient) => patient.id_patient === Number(formData.id_patient),
   );
 
-  return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-4">
-      <h2 className="text-xl font-bold">
-        {order ? "Editar pedido" : "Nuevo pedido"}
-      </h2>
+  const inputClass = "form-input";
 
+  return (
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       {!fromPatient && (
         <>
           <div>
-            <label className="mb-1 block">Paciente</label>
+            <label className="form-label">Paciente</label>
             <select
               name="id_patient"
               value={formData.id_patient}
               onChange={handleChange}
               required
-              className="w-full rounded border p-2"
+              className={inputClass}
             >
               <option value="">Seleccionar paciente</option>
               {patients.map((patient) => (
@@ -140,13 +138,13 @@ export default function OrderForm({
           </div>
 
           <div>
-            <label className="mb-1 block">Estado del pedido</label>
+            <label className="form-label">Estado del pedido</label>
             <select
               name="id_state"
               value={formData.id_state}
               onChange={handleChange}
               required
-              className="w-full rounded border p-2"
+              className={inputClass}
             >
               <option value="">Seleccionar estado</option>
               {states.map((state) => (
@@ -158,41 +156,41 @@ export default function OrderForm({
           </div>
 
           <div>
-            <label className="mb-1 block">Fecha del pedido</label>
+            <label className="form-label">Fecha del pedido</label>
             <input
               type="date"
               name="date_order"
               value={formData.date_order}
               onChange={handleChange}
               required
-              className="w-full rounded border p-2"
+              className={inputClass}
             />
           </div>
         </>
       )}
 
       {fromPatient && (
-        <div className="rounded border bg-gray-50 p-3">
-          <p className="font-medium">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <p className="font-medium text-slate-800">
             Paciente:{" "}
             {selectedPatient
               ? `${selectedPatient.name_patient} ${selectedPatient.last_name_patient}`
               : "Cargando paciente..."}
           </p>
-          <p className="text-sm text-gray-600">
+          <p className="mt-2 text-sm text-slate-600">
             Estado:{" "}
             {states.find(
               (state) => state.id_state === Number(formData.id_state),
             )?.name_state ?? "Cargando estado..."}
           </p>
-          <p className="text-sm text-gray-600">
+          <p className="mt-1 text-sm text-slate-600">
             Fecha del pedido: {formData.date_order}
           </p>
         </div>
       )}
 
       <div>
-        <label className="mb-1 block">Total (Bs)</label>
+        <label className="form-label">Total (Bs)</label>
         <input
           type="number"
           name="total"
@@ -201,12 +199,12 @@ export default function OrderForm({
           value={formData.total}
           onChange={handleChange}
           required
-          className="w-full rounded border p-2"
+          className={inputClass}
         />
       </div>
 
       <div>
-        <label className="mb-1 block">Anticipo (Bs)</label>
+        <label className="form-label">Anticipo (Bs)</label>
         <input
           type="number"
           name="account"
@@ -215,45 +213,43 @@ export default function OrderForm({
           value={formData.account}
           onChange={handleChange}
           required
-          className="w-full rounded border p-2"
+          className={inputClass}
         />
       </div>
 
       <div>
-        <label className="mb-1 block">Fecha de entrega</label>
+        <label className="form-label">Fecha de entrega</label>
         <input
           type="date"
           name="delivery_date"
           value={formData.delivery_date}
           onChange={handleChange}
-          className="w-full rounded border p-2"
+          className={inputClass}
         />
       </div>
 
-      <div>
-        <p>
-          Saldo pendiente: Bs{" "}
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p className="text-sm text-slate-600">Saldo pendiente</p>
+        <p className="mt-1 text-xl font-semibold text-slate-800">
+          Bs{" "}
           {(
             Number(formData.total || 0) - Number(formData.account || 0)
           ).toFixed(2)}
         </p>
       </div>
 
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-blue-600 px-4 py-2 text-white"
-        >
-          {loading ? "Guardando..." : "Guardar"}
-        </button>
-
+      <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end">
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border px-4 py-2"
+          disabled={loading}
+          className="btn-secondary"
         >
           Cancelar
+        </button>
+
+        <button type="submit" disabled={loading} className="btn-primary">
+          {loading ? "Guardando..." : "Guardar pedido"}
         </button>
       </div>
     </form>
