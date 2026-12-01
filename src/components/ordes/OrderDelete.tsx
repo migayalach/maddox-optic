@@ -13,7 +13,11 @@ export default function OrderDelete({ orderId, onDelete }: OrderDeleteProps) {
   };
 
   return (
-    <button type="button" onClick={handleDelete} className="text-red-600">
+    <button
+      type="button"
+      onClick={handleDelete}
+      className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-red-700"
+    >
       Eliminar
     </button>
   );
