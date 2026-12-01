@@ -24,14 +24,12 @@ export default function PatientForm({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (patient) {
-      setFormData({
-        name_patient: patient.name_patient,
-        last_name_patient: patient.last_name_patient,
-        carnet_patient: patient.carnet_patient ?? "",
-        phone_patient: patient.phone_patient ?? "",
-      });
-    }
+    setFormData({
+      name_patient: patient?.name_patient ?? "",
+      last_name_patient: patient?.last_name_patient ?? "",
+      carnet_patient: patient?.carnet_patient ?? "",
+      phone_patient: patient?.phone_patient ?? "",
+    });
   }, [patient]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,46 +56,83 @@ export default function PatientForm({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>{patient ? "Editar paciente" : "Nuevo paciente"}</h2>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="name_patient" className="form-label">
+          Nombre
+        </label>
+        <input
+          id="name_patient"
+          name="name_patient"
+          type="text"
+          placeholder="Ingrese el nombre"
+          value={formData.name_patient}
+          onChange={handleChange}
+          className="form-input"
+          required
+        />
+      </div>
 
-      <input
-        name="name_patient"
-        placeholder="Nombre"
-        value={formData.name_patient}
-        onChange={handleChange}
-        required
-      />
+      <div>
+        <label htmlFor="last_name_patient" className="form-label">
+          Apellido
+        </label>
+        <input
+          id="last_name_patient"
+          name="last_name_patient"
+          type="text"
+          placeholder="Ingrese el apellido"
+          value={formData.last_name_patient}
+          onChange={handleChange}
+          className="form-input"
+          required
+        />
+      </div>
 
-      <input
-        name="last_name_patient"
-        placeholder="Apellido"
-        value={formData.last_name_patient}
-        onChange={handleChange}
-        required
-      />
+      <div>
+        <label htmlFor="carnet_patient" className="form-label">
+          Carnet de identidad
+        </label>
+        <input
+          id="carnet_patient"
+          name="carnet_patient"
+          type="text"
+          placeholder="Ingrese el carnet"
+          value={formData.carnet_patient}
+          onChange={handleChange}
+          className="form-input"
+        />
+      </div>
 
-      <input
-        name="carnet_patient"
-        placeholder="Carnet"
-        value={formData.carnet_patient}
-        onChange={handleChange}
-      />
+      <div>
+        <label htmlFor="phone_patient" className="form-label">
+          Teléfono
+        </label>
+        <input
+          id="phone_patient"
+          name="phone_patient"
+          type="tel"
+          placeholder="Ingrese el teléfono"
+          value={formData.phone_patient}
+          onChange={handleChange}
+          className="form-input"
+        />
+      </div>
 
-      <input
-        name="phone_patient"
-        placeholder="Teléfono"
-        value={formData.phone_patient}
-        onChange={handleChange}
-      />
+      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={loading}
+          className="btn-secondary"
+        >
+          Cancelar
+        </button>
 
-      <button type="submit" disabled={loading}>
-        {loading ? "Guardando..." : "Guardar"}
-      </button>
-
-      <button type="button" onClick={onCancel}>
-        Cancelar
-      </button>
+        <button type="submit" disabled={loading} className="btn-primary">
+          {loading ? "Guardando..." : "Guardar"}
+        </button>
+      </div>
     </form>
   );
 }
