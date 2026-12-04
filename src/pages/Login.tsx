@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../services/supabase";
+import { GoogleLoginButton } from "../components";
 
 // Colores del logo:
 // arena #E2C4A0 · café #AC7843 · café oscuro #8A5A2B · negro #000000
@@ -66,9 +67,11 @@ export default function Login() {
         {/* Panel de marca */}
         <div className="flex flex-col items-center justify-center bg-[#AC7843] px-8 py-10 md:py-16">
           <LogoMark className="h-28 w-28 md:h-48 md:w-48" />
+
           <h1 className="mt-6 pl-[0.4em] text-3xl font-bold italic tracking-[0.4em] text-white md:mt-10 md:text-4xl">
             MADDOX
           </h1>
+
           <p className="mt-2 pl-[0.5em] text-sm font-semibold italic tracking-[0.5em] text-black">
             OPTICA
           </p>
@@ -78,15 +81,16 @@ export default function Login() {
         <form onSubmit={handleLogin} className="space-y-6 p-8 md:p-12">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Bienvenido</h2>
-            <p className="mt-1 text-sm text-gray-600">
-              Sistema de gestión óptica
-            </p>
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-800">
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm font-medium text-gray-800"
+            >
               Correo electrónico
             </label>
+
             <input
               id="email"
               type="email"
@@ -100,7 +104,10 @@ export default function Login() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-800">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium text-gray-800"
+            >
               Contraseña
             </label>
 
@@ -119,8 +126,12 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-label={
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
+                title={
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
                 className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 transition hover:text-[#8A5A2B]"
               >
                 <svg
@@ -153,7 +164,10 @@ export default function Login() {
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
               {error}
             </p>
           )}
@@ -165,6 +179,18 @@ export default function Login() {
           >
             {loading ? "Ingresando..." : "Iniciar sesión"}
           </button>
+
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#D8BC9A]" />
+            <span className="text-xs text-gray-500">O CONTINUAR CON</span>
+            <div className="h-px flex-1 bg-[#D8BC9A]" />
+          </div>
+
+          <GoogleLoginButton
+            loading={loading}
+            onLoadingChange={setLoading}
+            onError={setError}
+          />
         </form>
       </div>
     </div>
