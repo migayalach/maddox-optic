@@ -9,6 +9,8 @@
             ├── react.svg
             ├── vite.svg
         └── 📁components
+            └── 📁auth
+                ├── GoogleLoginButton.tsx
             └── 📁history
                 ├── HistoryDelete.tsx
                 ├── HistoryForm.tsx
@@ -65,6 +67,9 @@
         ├── index.css
         ├── main.tsx
     └── 📁supabase
+        └── 📁.temp
+            ├── cli-latest
+            ├── linked-project.json
         └── 📁functions
             └── 📁manage-users
                 ├── index.ts
@@ -80,6 +85,7 @@
     ├── tsconfig.app.json
     ├── tsconfig.json
     ├── tsconfig.node.json
+    ├── vercel.json
     ├── vite.config.ts
     └── work-tree.md
 ```
