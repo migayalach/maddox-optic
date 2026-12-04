@@ -20,7 +20,20 @@ const invokeManageUsers = async (body: Record<string, unknown>) => {
     },
   });
 
-  if (error) throw error;
+  if (error) {
+    const context = (error as { context?: Response }).context;
+
+    if (context instanceof Response) {
+      const response = await context
+        .clone()
+        .json()
+        .catch(() => null);
+      throw new Error(response?.error || error.message);
+    }
+
+    throw error;
+  }
+
   if (data?.error) throw new Error(data.error);
 
   return data;
@@ -50,7 +63,7 @@ export const createUser = async (data: {
 
 export const updateUserStatus = async (
   id_user: string,
-  active_user: boolean
+  active_user: boolean,
 ) => {
   return invokeManageUsers({
     action: "status",
