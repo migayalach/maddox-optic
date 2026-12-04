@@ -13,3 +13,5 @@ export { default as OrderTable } from "./ordes/OrderTable";
 export { default as UserDelete } from "./users/UserDelete";
 export { default as UserForm } from "./users/UserForm";
 export { default as UserTable } from "./users/UserTable";
+
+export { default as GoogleLoginButton } from "./auth/GoogleLoginButton";
