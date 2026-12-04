@@ -91,7 +91,7 @@ export default function MainLayout() {
         Cerrar sesión
       </button>
 
-      <p className="mt-4 text-sm text-slate-300">Madox Óptica</p>
+      <p className="mt-4 text-sm text-slate-300">Maddox Óptica</p>
     </div>
   );
 
@@ -100,7 +100,7 @@ export default function MainLayout() {
       {/* Menú lateral para escritorio */}
       <aside className="hidden w-64 shrink-0 flex-col bg-slate-800 text-white lg:flex">
         <div className="border-b border-slate-700 p-6">
-          <h1 className="text-2xl font-bold text-white">MADOX</h1>
+          <h1 className="text-2xl font-bold text-white">MADDOX</h1>
           <p className="mt-1 text-sm text-slate-300">
             Sistema de gestión óptica
           </p>
@@ -123,7 +123,7 @@ export default function MainLayout() {
           <aside className="relative flex h-full w-72 max-w-[85%] flex-col bg-slate-800 text-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-700 p-6">
               <div>
-                <h1 className="text-2xl font-bold text-white">MADOX</h1>
+                <h1 className="text-2xl font-bold text-white">MADDOX</h1>
                 <p className="mt-1 text-sm text-slate-300">
                   Sistema de gestión óptica
                 </p>
@@ -149,7 +149,7 @@ export default function MainLayout() {
         {/* Encabezado para móviles */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-700 bg-slate-800 px-4 py-3 lg:hidden">
           <h1 className="absolute left-1/2 -translate-x-1/2 text-xl font-bold text-white">
-            MADOX
+            MADDOX
           </h1>
 
           <div className="ml-auto">
@@ -171,7 +171,7 @@ export default function MainLayout() {
 
         <footer className="border-t border-gray-200 bg-white px-4 py-4 text-center sm:px-6">
           <p className="text-sm text-gray-500">
-            © 2026 Madox - Sistema de gestión óptica
+            © 2026 Maddox - Sistema de gestión óptica
           </p>
         </footer>
       </div>
