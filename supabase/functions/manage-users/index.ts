@@ -62,7 +62,7 @@ Deno.serve(async (req: Request) => {
         email_user,
         {
           data: { name_user, phone_user },
-          redirectTo: "http://localhost:5173/set-password",
+          redirectTo: "https://maddox-optic.vercel.app/set-password",
         },
       );
       if (error) {
