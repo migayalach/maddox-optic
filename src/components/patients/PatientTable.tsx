@@ -37,6 +37,16 @@ export default function PatientTable({
 
                 <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   <div className="min-w-0">
+                    <p className="text-xs text-gray-400">Edad</p>
+                    <p className="text-slate-700">
+                      {patient.age_patient !== null &&
+                      patient.age_patient !== undefined
+                        ? `${patient.age_patient} años`
+                        : "-"}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0">
                     <p className="text-xs text-gray-400">Carnet</p>
                     <p className="break-words text-slate-700">
                       {patient.carnet_patient ?? "-"}
@@ -84,6 +94,7 @@ export default function PatientTable({
                 <tr>
                   <th>Nombre</th>
                   <th>Apellido</th>
+                  <th>Edad</th>
                   <th>Carnet</th>
                   <th>Teléfono</th>
                   <th>Acciones</th>
@@ -95,6 +106,12 @@ export default function PatientTable({
                   <tr key={patient.id_patient}>
                     <td>{patient.name_patient}</td>
                     <td>{patient.last_name_patient}</td>
+                    <td>
+                      {patient.age_patient !== null &&
+                      patient.age_patient !== undefined
+                        ? `${patient.age_patient} años`
+                        : "-"}
+                    </td>
                     <td>{patient.carnet_patient ?? "-"}</td>
                     <td>{patient.phone_patient ?? "-"}</td>
                     <td>
