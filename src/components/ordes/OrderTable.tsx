@@ -21,12 +21,21 @@ export default function OrderTable({
   onEdit,
   onDelete,
 }: OrderTableProps) {
+  const getPatient = (idPatient: number) => {
+    return patients.find((item) => item.id_patient === idPatient);
+  };
+
   const getPatientName = (idPatient: number) => {
-    const patient = patients.find((item) => item.id_patient === idPatient);
+    const patient = getPatient(idPatient);
 
     return patient
       ? `${patient.name_patient} ${patient.last_name_patient}`
       : "Paciente no encontrado";
+  };
+
+  const getPatientCarnet = (idPatient: number) => {
+    const patient = getPatient(idPatient);
+    return patient?.carnet_patient ?? "-";
   };
 
   const getStateName = (idState: number) => {
@@ -57,9 +66,14 @@ export default function OrderTable({
                 </span>
               </div>
 
-              <p className="font-medium text-slate-700">
-                {getPatientName(order.id_patient)}
-              </p>
+              <div>
+                <p className="font-medium text-slate-700">
+                  {getPatientName(order.id_patient)}
+                </p>
+                <p className="text-xs text-slate-500">
+                  Carnet: {getPatientCarnet(order.id_patient)}
+                </p>
+              </div>
 
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
@@ -121,6 +135,7 @@ export default function OrderTable({
             <tr>
               <th>N.º</th>
               <th>Paciente</th>
+              <th>Carnet</th>
               <th>Fecha</th>
               <th>Estado</th>
               <th>Total</th>
@@ -134,7 +149,7 @@ export default function OrderTable({
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={9} className="p-6 text-center text-slate-500">
+                <td colSpan={10} className="p-6 text-center text-slate-500">
                   No hay pedidos registrados.
                 </td>
               </tr>
@@ -146,6 +161,10 @@ export default function OrderTable({
                   </td>
 
                   <td>{getPatientName(order.id_patient)}</td>
+
+                  <td className="whitespace-nowrap">
+                    {getPatientCarnet(order.id_patient)}
+                  </td>
 
                   <td className="whitespace-nowrap">{order.date_order}</td>
 
