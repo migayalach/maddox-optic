@@ -19,6 +19,7 @@ export default function PatientForm({
     last_name_patient: "",
     carnet_patient: "",
     phone_patient: "",
+    age_patient: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -29,6 +30,7 @@ export default function PatientForm({
       last_name_patient: patient?.last_name_patient ?? "",
       carnet_patient: patient?.carnet_patient ?? "",
       phone_patient: patient?.phone_patient ?? "",
+      age_patient: patient?.age_patient?.toString() ?? "",
     });
   }, [patient]);
 
@@ -47,6 +49,9 @@ export default function PatientForm({
 
       await onSubmit({
         ...formData,
+        age_patient: formData.age_patient
+          ? Number(formData.age_patient)
+          : null,
         carnet_patient: formData.carnet_patient || null,
         phone_patient: formData.phone_patient || null,
       });
@@ -86,6 +91,24 @@ export default function PatientForm({
           onChange={handleChange}
           className="form-input"
           required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="age_patient" className="form-label">
+          Edad
+        </label>
+        <input
+          id="age_patient"
+          name="age_patient"
+          type="number"
+          placeholder="Ingrese la edad"
+          value={formData.age_patient}
+          onChange={handleChange}
+          className="form-input"
+          min="0"
+          max="120"
+          step="1"
         />
       </div>
 
