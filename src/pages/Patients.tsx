@@ -9,6 +9,7 @@ import type { Patient } from "../types";
 import PatientForm from "../components/patients/PatientForm";
 import PatientTable from "../components/patients/PatientTable";
 import PatientHistory from "../components/patients/PatientHistory";
+import PatientFilters from "../components/patients/PatientFilters";
 
 export default function Patients() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -17,6 +18,9 @@ export default function Patients() {
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [nameFilter, setNameFilter] = useState("");
+  const [carnetFilter, setCarnetFilter] = useState("");
 
   const loadPatients = async () => {
     try {
@@ -35,6 +39,19 @@ export default function Patients() {
   useEffect(() => {
     loadPatients();
   }, []);
+
+  const filteredPatients = patients.filter((patient) => {
+    const fullName =
+      `${patient.name_patient} ${patient.last_name_patient}`.toLowerCase();
+
+    const matchesName = fullName.includes(nameFilter.trim().toLowerCase());
+
+    const matchesCarnet = (patient.carnet_patient ?? "")
+      .toLowerCase()
+      .includes(carnetFilter.trim().toLowerCase());
+
+    return matchesName && matchesCarnet;
+  });
 
   const handleCreate = async (
     patient: Omit<Patient, "id_patient" | "created_at">,
@@ -120,11 +137,18 @@ export default function Patients() {
 
       {error && <p className="message-error">{error}</p>}
 
+      <PatientFilters
+        nameFilter={nameFilter}
+        carnetFilter={carnetFilter}
+        onNameChange={setNameFilter}
+        onCarnetChange={setCarnetFilter}
+      />
+
       {loading ? (
         <p className="py-6 text-sm text-gray-500">Cargando pacientes...</p>
       ) : (
         <PatientTable
-          patients={patients}
+          patients={filteredPatients}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onViewHistory={setHistoryPatient}
