@@ -102,9 +102,7 @@ export default function Patients() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1>Pacientes</h1>
-          <p className="page-description">
-            Gestión de pacientes registrados
-          </p>
+          <p className="page-description">Gestión de pacientes registrados</p>
         </div>
 
         <button
@@ -123,9 +121,7 @@ export default function Patients() {
       {error && <p className="message-error">{error}</p>}
 
       {loading ? (
-        <p className="py-6 text-sm text-gray-500">
-          Cargando pacientes...
-        </p>
+        <p className="py-6 text-sm text-gray-500">Cargando pacientes...</p>
       ) : (
         <PatientTable
           patients={patients}
@@ -145,9 +141,7 @@ export default function Patients() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-5 flex items-center justify-between gap-3">
-              <h2>
-                {selectedPatient ? "Editar paciente" : "Nuevo paciente"}
-              </h2>
+              <h2>{selectedPatient ? "Editar paciente" : "Nuevo paciente"}</h2>
 
               <button
                 type="button"
