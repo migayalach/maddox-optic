@@ -19,10 +19,12 @@
                 ├── HistoryTable.tsx
             └── 📁ordes
                 ├── OrderDelete.tsx
+                ├── OrderFilters.tsx
                 ├── OrderForm.tsx
                 ├── OrderTable.tsx
             └── 📁patients
                 ├── PatientDelete.tsx
+                ├── PatientFilters.tsx
                 ├── PatientForm.tsx
                 ├── PatientHistory.tsx
                 ├── PatientPDF.tsx
