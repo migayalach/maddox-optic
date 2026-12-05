@@ -30,25 +30,36 @@ export default function PatientPDF({ patient, history }: PatientPDFProps) {
     pdf.text(`${patient.name_patient} ${patient.last_name_patient}`, 48, 45);
 
     pdf.setFont("helvetica", "bold");
-    pdf.text("Carnet:", 20, 53);
+    pdf.text("Edad:", 20, 53);
     pdf.setFont("helvetica", "normal");
-    pdf.text(patient.carnet_patient ?? "-", 48, 53);
+    pdf.text(
+      patient.age_patient !== null && patient.age_patient !== undefined
+        ? `${patient.age_patient} años`
+        : "-",
+      48,
+      53,
+    );
 
     pdf.setFont("helvetica", "bold");
-    pdf.text("Telefono:", 20, 61);
+    pdf.text("Carnet:", 20, 61);
     pdf.setFont("helvetica", "normal");
-    pdf.text(patient.phone_patient ?? "-", 48, 61);
+    pdf.text(patient.carnet_patient ?? "-", 48, 61);
 
     pdf.setFont("helvetica", "bold");
-    pdf.text("Fecha de medicion:", 20, 73);
+    pdf.text("Telefono:", 20, 69);
     pdf.setFont("helvetica", "normal");
-    pdf.text(formatDate(history.fecha_register), 62, 73);
+    pdf.text(patient.phone_patient ?? "-", 48, 69);
 
     pdf.setFont("helvetica", "bold");
-    pdf.text("MEDIDAS OPTICAS", 20, 90);
+    pdf.text("Fecha de medicion:", 20, 81);
+    pdf.setFont("helvetica", "normal");
+    pdf.text(formatDate(history.fecha_register), 62, 81);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.text("MEDIDAS OPTICAS", 20, 98);
 
     const startX = 20;
-    const startY = 100;
+    const startY = 108;
     const colWidths = [55, 55, 55];
     const rowHeight = 12;
 
@@ -77,19 +88,19 @@ export default function PatientPDF({ patient, history }: PatientPDFProps) {
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(11);
-    pdf.text("Adicion:", 20, 158);
+    pdf.text("Adicion:", 20, 166);
 
     pdf.setFont("helvetica", "normal");
-    pdf.text(value(history.adicion), 42, 158);
+    pdf.text(value(history.adicion), 42, 166);
 
     pdf.setFont("helvetica", "bold");
-    pdf.text("Observaciones:", 20, 173);
+    pdf.text("Observaciones:", 20, 181);
 
     pdf.setFont("helvetica", "normal");
 
     const observations = pdf.splitTextToSize(history.observaciones || "-", 165);
 
-    pdf.text(observations, 20, 182);
+    pdf.text(observations, 20, 190);
 
     const fileName =
       `Madox_${patient.name_patient}_${patient.last_name_patient}_` +
