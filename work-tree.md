@@ -1,5 +1,7 @@
 ```
-└── 📁madox
+└── 📁maddox-optic
+    └── 📁.vscode
+        ├── settings.json
     └── 📁public
         ├── favicon.svg
         ├── icons.svg
@@ -69,7 +71,14 @@
     └── 📁supabase
         └── 📁.temp
             ├── cli-latest
+            ├── gotrue-version
             ├── linked-project.json
+            ├── pooler-url
+            ├── postgres-version
+            ├── project-ref
+            ├── rest-version
+            ├── storage-migration
+            ├── storage-version
         └── 📁functions
             └── 📁manage-users
                 ├── index.ts
