@@ -83,6 +83,11 @@ export default function PatientPrint(
           ${escapeHtml(patient.last_name_patient)}
         </h2>
 
+        <p>Edad: ${
+          patient.age_patient !== null && patient.age_patient !== undefined
+            ? `${patient.age_patient} años`
+            : "-"
+        }</p>
         <p>Carnet: ${escapeHtml(patient.carnet_patient ?? "-")}</p>
         <p>Teléfono: ${escapeHtml(patient.phone_patient ?? "-")}</p>
         <p>Fecha de medición: ${formatDate(history.fecha_register)}</p>
