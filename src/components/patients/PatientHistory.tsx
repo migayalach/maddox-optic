@@ -307,6 +307,12 @@ export default function PatientHistory({
             <strong>Apellido:</strong> {patient.last_name_patient}
           </p>
           <p>
+            <strong>Edad:</strong>{" "}
+            {patient.age_patient !== null && patient.age_patient !== undefined
+              ? `${patient.age_patient} años`
+              : "-"}
+          </p>
+          <p>
             <strong>Carnet:</strong> {patient.carnet_patient ?? "-"}
           </p>
           <p>

@@ -4,5 +4,6 @@ export interface Patient {
   last_name_patient: string;
   carnet_patient: string | null;
   phone_patient: string | null;
+  age_patient: number | null;
   created_at: string;
 }

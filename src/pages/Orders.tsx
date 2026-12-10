@@ -8,6 +8,7 @@ import {
 } from "../services";
 import type { Order, Patient, State } from "../types";
 import { OrderForm, OrderTable } from "../components";
+import OrderFilters from "../components/ordes/OrderFilters";
 
 export default function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -17,6 +18,12 @@ export default function Orders() {
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [orderNumber, setOrderNumber] = useState("");
+  const [carnet, setCarnet] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
 
   const loadData = async () => {
     try {
@@ -73,6 +80,35 @@ export default function Orders() {
       active = false;
     };
   }, []);
+
+  const filteredOrders = orders.filter((order) => {
+    const patient = patients.find(
+      (item) => item.id_patient === order.id_patient,
+    );
+
+    const orderCode = `MDO-${String(order.id_order).padStart(3, "0")}`;
+
+    const matchesOrderNumber = orderCode
+      .toLowerCase()
+      .includes(orderNumber.trim().toLowerCase());
+
+    const matchesCarnet = (patient?.carnet_patient ?? "")
+      .toLowerCase()
+      .includes(carnet.trim().toLowerCase());
+
+    const matchesDateFrom = !dateFrom || order.date_order >= dateFrom;
+    const matchesDateTo = !dateTo || order.date_order <= dateTo;
+
+    const matchesState = !stateFilter || String(order.id_state) === stateFilter;
+
+    return (
+      matchesOrderNumber &&
+      matchesCarnet &&
+      matchesDateFrom &&
+      matchesDateTo &&
+      matchesState
+    );
+  });
 
   const handleUpdate = async (order: Omit<Order, "id_order" | "balance">) => {
     if (!selectedOrder) return;
@@ -171,9 +207,23 @@ export default function Orders() {
           </section>
         </div>
       ) : (
-        <section className="min-w-0">
+        <section className="min-w-0 space-y-4">
+          <OrderFilters
+            orderNumber={orderNumber}
+            carnet={carnet}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            stateFilter={stateFilter}
+            states={states}
+            onOrderNumberChange={setOrderNumber}
+            onCarnetChange={setCarnet}
+            onDateFromChange={setDateFrom}
+            onDateToChange={setDateTo}
+            onStateChange={setStateFilter}
+          />
+
           <OrderTable
-            orders={orders}
+            orders={filteredOrders}
             patients={patients}
             states={states}
             onEdit={handleEdit}
