@@ -149,7 +149,7 @@ export default function MainLayout() {
         {/* Encabezado para móviles */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-700 bg-slate-800 px-4 py-3 lg:hidden">
           <h1 className="absolute left-1/2 -translate-x-1/2 text-xl font-bold text-white">
-            {/* MADDOX */}
+            MADDOX
           </h1>
 
           <div className="ml-auto">
