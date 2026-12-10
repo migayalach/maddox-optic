@@ -6,7 +6,7 @@ import {
   updateHistory,
 } from "../../services/historyService";
 import { getStates } from "../../services/stateService";
-import { postOrder } from "../../services/orderService";
+import { postOrder, getOrdersByPatient } from "../../services/orderService";
 import HistoryForm from "../history/HistoryForm";
 import OrderForm from "../ordes/OrderForm";
 import PatientPDF from "./PatientPDF";
@@ -32,6 +32,7 @@ export default function PatientHistory({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [orders, setOrders] = useState<Order[]>([]);
 
   const loadHistory = async () => {
     try {
@@ -246,8 +247,28 @@ export default function PatientHistory({
     setError("");
   };
 
+  useEffect(() => {
+    getOrdersByPatient(patient.id_patient)
+      .then(setOrders)
+      .catch((err) => console.error("Error al cargar pedidos:", err));
+  }, [patient.id_patient]);
+
   const actionButton =
     "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100";
+
+  const getPDFOrder = (history: History) => {
+    const order = orders.find((item) => item.id_history === history.id_history);
+
+    if (!order) return {};
+
+    return {
+      numero: `MDO-${order.id_order}`,
+      total: order.total,
+      a_cuenta: order.account,
+      saldo: order.balance,
+      fecha_entrega: order.delivery_date ?? "",
+    };
+  };
 
   return (
     <main className="min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
@@ -370,7 +391,11 @@ export default function PatientHistory({
                       Imprimir
                     </button>
 
-                    <PatientPDF patient={patient} history={history} />
+                    <PatientPDF
+                      patient={patient}
+                      history={history}
+                      order={getPDFOrder(history)}
+                    />
                   </div>
                 </article>
               ))
@@ -431,7 +456,11 @@ export default function PatientHistory({
                             Imprimir
                           </button>
 
-                          <PatientPDF patient={patient} history={history} />
+                          <PatientPDF
+                            patient={patient}
+                            history={history}
+                            order={getPDFOrder(history)}
+                          />
                         </div>
                       </td>
                     </tr>
@@ -646,7 +675,11 @@ export default function PatientHistory({
                 Editar
               </button>
 
-              <PatientPDF patient={patient} history={selectedHistory} />
+              <PatientPDF
+                patient={patient}
+                history={selectedHistory}
+                order={getPDFOrder(selectedHistory)}
+              />
             </div>
           </section>
         </div>
